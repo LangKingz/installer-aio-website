@@ -31,8 +31,15 @@ export interface CatalogApp {
 }
 
 export const APP_VERSION = "v1.0.0";
-export const APP_FILE_NAME = "QuickSetup-Setup.exe";
-export const DEFAULT_GITHUB_REPO = "quicksetup-dev/quicksetup";
+export const APP_FILE_NAME = "QuickSetup-Setup-1.0.0.exe";
+export const APP_FILE_SIZE = "85 MB";
+export const APP_DEFAULT_CHANGELOG = [
+  "- Rilis perdana QuickSetup untuk Windows 10 & 11 (x64).",
+  "- Dukungan Batch Sequential Install tanpa bentrok msiexec.",
+  "- Paket bawaan: Google Chrome, Microsoft Office 2024 Retail, 7-Zip, VLC Media Player, dan Telegram Desktop.",
+  "- Fitur Custom App URL (.exe / .msi) serta auto-cleanup folder %TEMP%.",
+].join("\n");
+export const DEFAULT_GITHUB_REPO = "LangKingz/installer-aio-website";
 
 export function getGithubRepo(): string {
   const configured = process.env.NEXT_PUBLIC_GITHUB_REPO?.trim();

@@ -6,8 +6,15 @@ import { DesktopMockup } from "@/components/DesktopMockup";
 import { useDownloadStats } from "@/components/DownloadProvider";
 
 export function HeroSection() {
-  const { count, isLoading, downloadUrl, latestVersion, trackDownload } =
-    useDownloadStats();
+  const {
+    totalDownloads,
+    isLoading,
+    downloadUrl,
+    version,
+    fileName,
+    fileSize,
+    trackDownload,
+  } = useDownloadStats();
 
   return (
     <section className="relative overflow-hidden pb-20 pt-24 sm:pb-28 sm:pt-28">
@@ -28,7 +35,7 @@ export function HeroSection() {
             <Sparkles className="h-3.5 w-3.5 text-[#8b5cf6]" />
             <span>Windows 10 &amp; 11 (x64)</span>
             <span className="text-[#3a3a52]">•</span>
-            <span className="font-mono text-[#ff8a76]">{latestVersion}</span>
+            <span className="font-mono text-[#ff8a76]">{version}</span>
           </div>
 
           <h1 className="mt-6 text-4xl font-bold tracking-tight text-[#f4f4f8] sm:text-5xl lg:text-[3.5rem] lg:leading-[1.12]">
@@ -83,18 +90,22 @@ export function HeroSection() {
                 <span>
                   Telah diunduh oleh{" "}
                   <strong className="font-semibold tabular-nums text-[#ff8a76]">
-                    {(count ?? 0).toLocaleString("id-ID")}
+                    {(totalDownloads ?? 0).toLocaleString("id-ID")}
                   </strong>{" "}
                   pengguna
                 </span>
               </div>
             )}
 
-            <p className="inline-flex items-center gap-1.5 text-xs text-[#71748e]">
-              <ShieldCheck className="h-3.5 w-3.5 text-emerald-400/80" />
-              <span>
-                Installer `.exe` ringan • Bebas adware • Auto-cleanup `%TEMP%`
+            <p className="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-[#71748e]">
+              <span className="inline-flex items-center gap-1">
+                <ShieldCheck className="h-3.5 w-3.5 text-emerald-400/80" />
+                <span className="font-mono text-[#a6a8c0]">{fileName}</span>
               </span>
+              <span>•</span>
+              <span>{fileSize}</span>
+              <span>•</span>
+              <span>Bebas adware &amp; Auto-cleanup %TEMP%</span>
             </p>
           </div>
         </div>

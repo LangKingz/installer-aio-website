@@ -5,12 +5,14 @@ import {
   AlertTriangle,
   ArrowRight,
   CheckCircle2,
+  FileCode2,
   MousePointerClick,
   ShieldAlert,
   Terminal,
   Trash2,
 } from "lucide-react";
 import { AppLogo } from "@/components/AppLogos";
+import { useDownloadStats } from "@/components/DownloadProvider";
 import {
   CATALOG_APPS,
   DOC_STEPS,
@@ -28,9 +30,29 @@ const CATEGORIES: ("Semua" | AppCategory)[] = [
 ];
 
 export function DocumentationSection() {
+  const { version, fileName, fileSize, changelog, updatedAt } =
+    useDownloadStats();
   const [selectedCategory, setSelectedCategory] = useState<
     "Semua" | AppCategory
   >("Semua");
+
+  const formattedUpdateDate = useMemo(() => {
+    if (!updatedAt) return null;
+    const parsed = new Date(updatedAt);
+    if (Number.isNaN(parsed.getTime())) return null;
+    return parsed.toLocaleDateString("id-ID", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    });
+  }, [updatedAt]);
+
+  const changelogLines = useMemo(() => {
+    return changelog
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter(Boolean);
+  }, [changelog]);
 
   const filteredApps = useMemo(() => {
     if (selectedCategory === "Semua") return CATALOG_APPS;
@@ -78,7 +100,9 @@ export function DocumentationSection() {
                   {item.title}
                 </h3>
                 <p className="mt-1 text-xs font-medium text-[#ff8a76]">
-                  {item.subtitle}
+                  {item.stepNumber === "01"
+                    ? `Ambil file ${fileName} (${version} • ${fileSize})`
+                    : item.subtitle}
                 </p>
                 <p className="mt-3 text-sm leading-relaxed text-[#a6a8c0]">
                   {item.description}
@@ -165,7 +189,7 @@ export function DocumentationSection() {
                 <p className="mt-2 text-sm leading-relaxed text-[#a6a8c0]">
                   Karena{" "}
                   <code className="rounded bg-[#14141e] px-1.5 py-0.5 font-mono text-xs text-[#f4f4f8]">
-                    QuickSetup-Setup.exe
+                    {fileName}
                   </code>{" "}
                   adalah rilis independen open-source tanpa sertifikat digital
                   berbayar (EV Code Signing), Windows dapat menampilkan layar
@@ -203,6 +227,45 @@ export function DocumentationSection() {
               </span>
             </div>
           </div>
+        </div>
+
+        {/* Live Release Info & Changelog from Firestore */}
+        <div className="mt-8 rounded-2xl border border-[#2a2a3c] bg-[#1e1e2e] p-6 sm:p-7">
+          <div className="flex flex-col gap-3 border-b border-[#2a2a3c]/80 pb-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#8b5cf6]/30 bg-[#8b5cf6]/10 text-[#8b5cf6]">
+                <FileCode2 className="h-5 w-5" />
+              </div>
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="text-base font-semibold text-[#f4f4f8] sm:text-lg">
+                    Catatan Rilis Terbaru
+                  </h3>
+                  <span className="rounded-full border border-[#8b5cf6]/35 bg-[#8b5cf6]/15 px-2.5 py-0.5 font-mono text-xs font-medium text-[#c4b5fd]">
+                    {version}
+                  </span>
+                </div>
+                <p className="mt-0.5 font-mono text-xs text-[#a6a8c0]">
+                  {fileName} • {fileSize}
+                </p>
+              </div>
+            </div>
+
+            {formattedUpdateDate && (
+              <span className="rounded-full border border-[#2a2a3c] bg-[#14141e] px-3 py-1 text-xs text-[#a6a8c0]">
+                Diperbarui {formattedUpdateDate}
+              </span>
+            )}
+          </div>
+
+          <ul className="mt-4 space-y-2 text-sm leading-relaxed text-[#a6a8c0]">
+            {changelogLines.map((line, index) => (
+              <li key={`${index}-${line}`} className="flex items-start gap-2.5">
+                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#ff8a76]" />
+                <span>{line.replace(/^[-*•]\s*/, "")}</span>
+              </li>
+            ))}
+          </ul>
         </div>
 
         {/* Built-in Applications Catalog Table */}
